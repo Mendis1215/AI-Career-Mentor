@@ -70,6 +70,8 @@ const authenticate = async (req, res, next) => {
         //Attach User Information
 
         req.user = {
+            id: user._id.toString(),
+            _id: user._id,
             userId: user._id.toString(),
             role: user.role
         };

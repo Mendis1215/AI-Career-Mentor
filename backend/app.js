@@ -4,7 +4,17 @@ const helmet = require("helmet");
 const morgan = require("morgan");
 
 const env = require("./shared/config/env");
+const errorMiddleware = require("./shared/middleware/errorMiddleware");
 const authRoutes = require("./shared/routes/authRoutes");
+
+// AI Service Routes
+const chatRoutes = require("./ai-service/routes/chatRoutes");
+const conversationRoutes = require("./ai-service/routes/conversationRoutes");
+const careerGuidanceRoutes = require("./ai-service/routes/careerGuidanceRoutes");
+const roadmapGuidanceRoutes = require("./ai-service/routes/roadmapGuidanceRoutes");
+const skillGapExplanationRoutes = require("./ai-service/routes/skillGapExplanationRoutes");
+const projectGuidanceRoutes = require("./ai-service/routes/projectGuidanceRoutes");
+const githubAnalysisRoutes = require("./ai-service/routes/githubAnalysisRoutes");
 
 const app = express();
 
@@ -36,6 +46,13 @@ if (env.nodeEnv === "development") {
 //API Routes
 
 app.use("/api/auth", authRoutes);
+app.use("/api/ai/chat", chatRoutes);
+app.use("/api/ai/conversations", conversationRoutes);
+app.use("/api/ai/career-guidance", careerGuidanceRoutes);
+app.use("/api/ai/roadmap-guidance", roadmapGuidanceRoutes);
+app.use("/api/ai/skill-gap", skillGapExplanationRoutes);
+app.use("/api/ai/project-guidance", projectGuidanceRoutes);
+app.use("/api/ai/github-analysis", githubAnalysisRoutes);
 
 //Health Check
 
@@ -67,13 +84,6 @@ app.use((req, res) => {
 
 //Global Error Handler
 
-app.use((err, req, res, next) => {
-    console.error(err);
-
-    res.status(err.statusCode || 500).json({
-        success: false,
-        message: err.message || "Internal Server Error"
-    });
-});
+app.use(errorMiddleware);
 
 module.exports = app;

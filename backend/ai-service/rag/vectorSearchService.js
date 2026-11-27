@@ -26,7 +26,7 @@
 
 
 const {
-    getVectorDatabase
+    getPineconeNamespace
 } = require("../../shared/config/vectorDatabase");
 
 
@@ -55,11 +55,82 @@ const DEFAULT_MIN_SCORE =
 const getDatabase = () => {
 
     if (
-        typeof getVectorDatabase ===
+        typeof getPineconeNamespace ===
         "function"
     ) {
 
-        return getVectorDatabase();
+        const namespace =
+            getPineconeNamespace();
+
+        return {
+
+            upsert: async (records = []) => {
+
+                const pineconeRecords = records.map((record) => ({
+                    id: record.id,
+                    values: record.embedding,
+                    metadata: {
+                        ...(record.metadata || {}),
+                        ...(record.documentId !== null && record.documentId !== undefined
+                            ? { documentId: String(record.documentId) }
+                            : {}),
+                        ...(record.chunkIndex !== null && record.chunkIndex !== undefined
+                            ? { chunkIndex: Number(record.chunkIndex) }
+                            : {}),
+                        ...(record.text ? { text: String(record.text) } : {})
+                    }
+                }));
+
+                return await namespace.upsert(pineconeRecords);
+
+            },
+
+            query: async ({
+                vector,
+                topK = DEFAULT_TOP_K,
+                filter = {},
+                includeMetadata = true
+            } = {}) => {
+
+                const queryOptions = {
+                    vector,
+                    topK,
+                    includeMetadata
+                };
+
+                if (
+                    filter &&
+                    typeof filter === "object" &&
+                    Object.keys(filter).length > 0
+                ) {
+                    queryOptions.filter = filter;
+                }
+
+                return await namespace.query(queryOptions);
+
+            },
+
+            delete: async (target) => {
+
+                if (typeof target === "string") {
+                    return await namespace.deleteOne(target);
+                }
+
+                if (target && target.filter) {
+                    return await namespace.deleteMany(target.filter);
+                }
+
+                return await namespace.deleteMany(target);
+
+            },
+
+            deleteByFilter: async (filter) => {
+
+                return await namespace.deleteMany(filter);
+
+            }
+
+        };
 
     }
 

@@ -19,7 +19,7 @@
 */
 
 const {
-    getGeminiEmbeddingModel
+    getEmbeddingModel: getGeminiEmbeddingModel
 } = require("../../shared/config/gemini");
 
 
